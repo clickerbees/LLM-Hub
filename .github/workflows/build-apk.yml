@@ -1,0 +1,42 @@
+name: Build Unlocked LLM Hub APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-37" "ndk;29.0.13113456" "cmake;3.31.6"
+      - name: Configure local debug build
+        working-directory: android
+        run: |
+          printf 'sdk.dir=%s\nDEBUG_PREMIUM=true\n' "$ANDROID_HOME" > local.properties
+          chmod +x gradlew
+      - name: Build APK
+        working-directory: android
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace --max-workers=2
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LLM-Hub-4.7.2-Unlocked
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

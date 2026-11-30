@@ -1,0 +1,26 @@
+name: Download standalone extended-frames APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [video-extended-frames]
+    paths: ['.github/workflows/standalone-apk.yml']
+permissions:
+  actions: read
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: LLM-Hub-4.7.2-Extended-Frames
+          run-id: 46407932727
+          github-token: ${{ github.token }}
+      - name: Verify and name the installer
+        run: |
+          mv app-debug.apk LLM-Hub-4.7.2-Extended-Frames.apk
+          signer=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$signer" verify LLM-Hub-4.7.2-Extended-Frames.apk
+      - uses: actions/upload-artifact@v7
+        with:
+          path: LLM-Hub-4.7.2-Extended-Frames.apk
+          archive: false

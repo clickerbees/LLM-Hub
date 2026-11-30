@@ -23,9 +23,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
-      - name: Install Android build tools
-        run: sdkmanager "platforms;android-37" "ndk;29.0.13113456" "cmake;3.31.6"
+      - name: Install Android build tools using runner SDK
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
+          (set +o pipefail; yes | "$SDKMANAGER" --licenses)
+          "$SDKMANAGER" --channel=3 "platforms;android-37" "ndk;29.0.13113456" "cmake;3.31.6"
       - name: Configure local debug build
         working-directory: android
         run: |

@@ -58,7 +58,7 @@ class VideoGeneratorViewModel(application: Application) : AndroidViewModel(appli
         const val MAX_DIMENSION = 768
         const val DIMENSION_STEP = 32
         const val MIN_FRAMES = 9
-        const val MAX_FRAMES = 97
+        const val MAX_FRAMES = 241
         const val MIN_FPS = 8
         const val MAX_FPS = 30
 

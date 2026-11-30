@@ -23,12 +23,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Install Android build tools using runner SDK
+      - name: Inspect installed Android SDK
         run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          ls -la "$ANDROID_HOME/platforms" "$ANDROID_HOME/ndk" "$ANDROID_HOME/cmake" || true
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
           if [ ! -x "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager)"; fi
           (set +o pipefail; yes | "$SDKMANAGER" --licenses)
-          "$SDKMANAGER" --channel=3 "platforms;android-37" "ndk;29.0.13113456" "cmake;3.31.6"
+          "$SDKMANAGER" --list --channel=3 > /tmp/sdk-packages.txt
+          grep -E 'platforms;android-|ndk;29\.|cmake;3\.31' /tmp/sdk-packages.txt || true
       - name: Configure local debug build
         working-directory: android
         run: |

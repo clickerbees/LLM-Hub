@@ -21,7 +21,7 @@ android {
     ndkVersion = "29.0.13113456"
 
     defaultConfig {
-        applicationId = "com.llmhub.llmhub"
+        applicationId = "com.llmhub.llmhub.extendedframes"
         minSdk = 27
         targetSdk = 37
         versionCode = 193
